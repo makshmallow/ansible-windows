@@ -1,0 +1,30 @@
+FROM alpine:latest
+
+RUN apk add --no-cache \
+    openssh \
+    openssh-server \
+    python3 \
+    sudo
+
+# Generate host keys
+RUN ssh-keygen -A
+
+# Configure SSH
+RUN mkdir -p /var/run/sshd && \
+    sed -i 's/#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
+    echo 'StrictHostKeyChecking no' >> /etc/ssh/ssh_config && \
+    echo 'UserKnownHostsFile /dev/null' >> /etc/ssh/ssh_config
+
+# Copy SSH public key
+COPY docker/ssh/ansible_key.pub /tmp/ansible_key.pub
+RUN if [ -f /tmp/ansible_key.pub ]; then \
+    mkdir -p /root/.ssh && \
+    cat /tmp/ansible_key.pub >> /root/.ssh/authorized_keys && \
+    chmod 600 /root/.ssh/authorized_keys && \
+    chmod 700 /root/.ssh; \
+    fi
+
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D", "-e"]
+

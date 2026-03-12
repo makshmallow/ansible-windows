@@ -1,0 +1,21 @@
+# SSH Keys (should not be committed)
+docker/ssh/ansible_key
+docker/ssh/ansible_key.pub
+
+# Docker volumes and data
+*.log
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+
+

@@ -1,0 +1,32 @@
+FROM ubuntu:22.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && \
+    apt-get install -y \
+    openssh-server \
+    python3 \
+    sudo \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir /var/run/sshd && \
+    sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
+    sed -i 's/#PasswordAuthentication yes/PasswordAuthentication no/' /etc/ssh/sshd_config && \
+    echo 'StrictHostKeyChecking no' >> /etc/ssh/ssh_config && \
+    echo 'UserKnownHostsFile /dev/null' >> /etc/ssh/ssh_config
+
+# Copy SSH public key
+COPY docker/ssh/ansible_key.pub /tmp/ansible_key.pub
+RUN if [ -f /tmp/ansible_key.pub ]; then \
+    mkdir -p /root/.ssh && \
+    cat /tmp/ansible_key.pub >> /root/.ssh/authorized_keys && \
+    chmod 600 /root/.ssh/authorized_keys && \
+    chmod 700 /root/.ssh; \
+    fi
+
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D"]
+
+
+
+
